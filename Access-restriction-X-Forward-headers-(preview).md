@@ -1,5 +1,5 @@
 ## Overview
-Access restrictions for App Service have existed a while and supports scenarios where you want to limit traffic to a web app or scm instance to specific IP ranges or subnet using service endpoints.
+Access restrictions for App Service have existed for a while and supports scenarios where you want to limit traffic to a web app or scm instance to a specific IP range or subnet using service endpoints.
 An upcoming changes, currently in preview, is the ability to refine these access restrictions with checks for X-Forwarded-Host and X-Forwarded-For HTTP Headers. [X-Forwarded-Host](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-Host) (XFH) header is used for identify the original host requested by the client. [X-Forwarded-For](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-For) (XFF) is used to identify the original client IP and possible proxy IPs visited between the client and the web app backend.
 
 > This feature is currently in preview. You are welcome to use the feature and provide feedback to madsd<at>microsoft<dot>com.
