@@ -2,14 +2,14 @@
 Access restrictions for App Service have existed for a while and supports scenarios where you want to limit traffic to a web app or scm instance to a specific IP range or subnet using service endpoints.
 An upcoming changes, currently in preview, is the ability to refine these access restrictions with checks for X-Forwarded-Host and X-Forwarded-For HTTP Headers. [X-Forwarded-Host](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-Host) (XFH) header is used for identify the original host requested by the client. [X-Forwarded-For](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Forwarded-For) (XFF) is used to identify the original client IP and possible proxy IPs visited between the client and the web app backend.
 
-> This feature is currently in preview. You are welcome to use the feature and provide feedback to madsd<at>microsoft<dot>com.
+> This feature is currently in preview. You are welcome to use the feature and provide feedback to madsd\<at\>microsoft\<dot\>com.
 
 ## Behavior
-When added, XFH and/or XFF is checked in addition to the IP or service endpoint restriction. If multiple XFF or XFHs are specified, only one of them will need to match.
+When added, XFH and/or XFF is checked in addition to the IP or service endpoint restriction. If multiple XFF or XFHs are specified, only one of them will need to match. If both XFF and XFH is specified, both will have to have at least one matching entry.
 
 ## Use cases
 The additional XFF and XFH validation is helpful when the web app is protected behind a reverse proxy or content accelerator such as Azure Front Door (AFD). AFD traffic will originate from a specific IP range, but this IP range is shared between all AFD instances and thereby also multiple customers. Without XFH validation a customer would not be able to isolate traffic to their particular AFD instance, but only the AFD service in general.
-To support integration with AFD, we also added a special Service Tag called AFD. This can be specified in the ipAddress field to represent the official AFD IP ranges (both IPv4 and IPv4). 
+To support integration with AFD specifically, we also added a special Service Tag called AFD. This can be specified in the ipAddress field to represent the official AFD IP ranges (both IPv4 and IPv6). 
 
 ## Usage
 
@@ -108,7 +108,7 @@ Create a payload file named afd.json with this content, and apply it using ARMCl
   }
 }
 ```
-You should now still be able to access the site, but you cannot access the site directly on the [webapp-name].azurewebsites.net.
+You should now still be able to access the site through Azure Front Door, but you cannot access the site directly on the [webapp-name].azurewebsites.net address.
 
 To test that it actually locks down the site to the particular AFD instance, you can create another AFD instance and verify, that you cannot access the web app from this instance.
 Azure Front Door will also send the client IP as XFF. You can further test the capabilities by adding the XFF in addition to XFH. You can now only access the site through Azure Front Door from your machine.
@@ -133,3 +133,4 @@ Azure Front Door will also send the client IP as XFF. You can further test the c
   }
 }
 ```
+That's it. Happy acl'ing.
