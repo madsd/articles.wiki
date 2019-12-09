@@ -21,11 +21,11 @@ curl https://[webapp-name].azurewebsites.net
 
 Adding access restrictions, as they are today, can be done using REST, ARM, portal, CLI and PowerShell. In the portal, you can find the access restriction settings under Networking:
 
-![Access restriction UX](/images/access-restriction-ux.png "Access restriction UX")
+![Access restriction UX](images/access-restriction-ux.png "Access restriction UX")
 
 In access restrictions you can add and remove individual restrictions as well as manage scm site restrictions and inheritance to scm site.
 
-![Add restriction UX](/images/add-restriction-ux.png "Add restriction UX")
+![Add restriction UX](images/add-restriction-ux.png "Add restriction UX")
 
 
 ### Debugging
@@ -48,7 +48,7 @@ It can be useful to see what values are actually sent to the web app. Using Kudo
 
 You should now see an output like this:
 
-![Debug output](/images/debug-output.png "Debug output")
+![Debug output](images/debug-output.png "Debug output")
 
 ### Simple test with REST
 Portal support for the new functionality is still pending, so you will need to use the REST apis to continue. To call REST you need to have ARMClient.exe installed. Follow [this guide](https://github.com/projectkudu/ARMClient), if you do not have it installed already.
