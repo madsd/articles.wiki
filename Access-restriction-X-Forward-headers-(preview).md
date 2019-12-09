@@ -29,7 +29,7 @@ In access restrictions you can add and remove individual restrictions as well as
 
 
 ### Debugging
-It can be useful to see what values are actually sent to the web app. Using Kudo, you can add add a .cshtml files, that can output relevant info. Create a file called default.cshtml and add the following content:
+It can be useful to see what values are actually sent to the web app. Using Kudo, you can add a .cshtml files, that can output relevant info. Create a file called default.cshtml and add the following content:
 
 ```c-sharp
 @using System.Web.Configuration
@@ -78,6 +78,7 @@ ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsof
 
 You should still be able to access the site.
 
+### Random IP
 Add a random IP range restriction to verify you can block traffic - e.g. 10.20.30.40/32 in a file called random-ip.json and apply it using another call with ARMClient.exe
 
 ```json
@@ -97,11 +98,12 @@ Add a random IP range restriction to verify you can block traffic - e.g. 10.20.3
 ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2018-11-01-privatepreview @random-ip.json
 ```
 You should now receive a 403 error.
-
+### My IP
 Create another file named my-ip.json containing your current IP instead of the random IP and apply it to the web app. If you added the debug page, you should find your IP in the Remote IP value when accessing the [webapp-name].azurewebsites.net directly. You can also find your current IP here: [https://whatismyipaddress.com/](https://whatismyipaddress.com/)
 
 Verify that you again have access to the site.
 
+### My IP extended tests
 Let's add an XFH header validation. Create another json file named contoso-xfh.json expanding on the example with your current IP address.
 
 ```json
@@ -148,6 +150,7 @@ Create a payload file named afd.json with this content, and apply it using ARMCl
 ```
 You should now still be able to access the site through Azure Front Door, but you cannot access the site directly on the [webapp-name].azurewebsites.net address.
 
+### Azure Front Door extended tests
 To test that it actually locks down the site to the particular AFD instance, you can create another AFD instance and verify, that you cannot access the web app from this instance.
 Azure Front Door will also send the client IP as XFF. You can further test the capabilities by adding the XFF in addition to XFH. You can now only access the site through Azure Front Door from your machine.
 > Note: Your XFF client IP may be an IPv6 address depending on the network your client is connected to. 
