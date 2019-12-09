@@ -13,7 +13,7 @@ To support integration with AFD specifically, we also added a special Service Ta
 
 ## Usage
 
-### Simple test setup
+### Test setup
 Setup an Azure App Service web app [webapp-name]. Verify you can access the site using either a browser or curl
 ```
 curl https://[webapp-name].azurewebsites.net
@@ -78,7 +78,7 @@ ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsof
 
 You should still be able to access the site.
 
-### Random IP
+### Random IP test
 Add a random IP range restriction to verify you can block traffic - e.g. 10.20.30.40/32 in a file called random-ip.json and apply it using another call with ARMClient.exe
 
 ```json
@@ -98,7 +98,7 @@ Add a random IP range restriction to verify you can block traffic - e.g. 10.20.3
 ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2018-11-01-privatepreview @random-ip.json
 ```
 You should now receive a 403 error.
-### My IP
+### My IP test
 Create another file named my-ip.json containing your current IP instead of the random IP and apply it to the web app. If you added the debug page, you should find your IP in the Remote IP value when accessing the [webapp-name].azurewebsites.net directly. You can also find your current IP here: [https://whatismyipaddress.com/](https://whatismyipaddress.com/)
 
 Verify that you again have access to the site.
@@ -128,7 +128,7 @@ curl -H 'X-Forwarded-Host: www.contoso.com' https://[webapp-name].azurewebsites.
 ```
 Play around with different configurations. To test XFF, the property is called xForwardedFors.
 
-### Azure Front Door
+### Azure Front Door test
 Now lets setup the access restriction for traffic coming from AFD. First setup an AFD instance called [afd-name] and configure the traffic to point to your web app. Here is a guide to [setup Azure Front Door with App Service](https://docs.microsoft.com/en-us/azure/frontdoor/quickstart-create-front-door). Clear the previous access restrictions by applying the empty.json payload. Test that you can access the site from the Front Door address.
 
 Create a payload file named afd.json with this content, and apply it using ARMClient.exe
