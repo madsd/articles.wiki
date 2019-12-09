@@ -13,15 +13,53 @@ To support integration with AFD specifically, we also added a special Service Ta
 
 ## Usage
 
-### Simple test
+### Simple test setup
 Setup an Azure App Service web app [webapp-name]. Verify you can access the site using either a browser or curl
 ```
 curl https://[webapp-name].azurewebsites.net
 ```
 
-Adding access restrictions, as they are today, can be done using REST, ARM, portal, CLI and PowerShell, but for the sake of the next steps, we will use REST. To call REST you need to have ARMClient.exe installed. Follow [this guide](https://github.com/projectkudu/ARMClient), if you do not have it installed already.
+Adding access restrictions, as they are today, can be done using REST, ARM, portal, CLI and PowerShell. In the portal, you can find the access restriction settings under Networking:
 
-Adding access restrictions uses the PATCH verb and need a payload in the form of a .json file. Create an clear.json file with an empty [ipSecurityRestriction](https://docs.microsoft.com/en-us/rest/api/appservice/webapps/updateconfiguration#ipsecurityrestriction) property.
+![Access restriction UX](/images/access-restriction-ux.png "Access restriction UX")
+
+In access restrictions you can add and remove individual restrictions as well as manage scm site restrictions and inheritance to scm site.
+
+![Add restriction UX](/images/add-restriction-ux.png "Add restriction UX")
+
+
+### Debugging
+It can be useful to see what values are actually sent to the web app. Using Kudo, you can add add a .cshtml files, that can output relevant info. Create a file called default.cshtml and add the following content:
+
+```c-sharp
+@using System.Web.Configuration
+
+<h3>Debug information</h3>
+<ul>
+    <li><strong>Request Url</strong><span>: @Request.Url</span></li>
+    <li><strong>X-Forwarded-For</strong><span>: @Request.Headers["X-Forwarded-For"]</span></li>
+    <li><strong>X-Forwarded-Host</strong><span>: @Request.Headers["X-Forwarded-Host"]</span></li>
+    <li><strong>Remote IP</strong><span>: @Request.ServerVariables["REMOTE_ADDR"]</span></li>
+</ul>
+```
+
+* Open the Kudu console at https://[webapp-name].scm.azurewebsites.net and go to Debug console > CMD
+* Browse to site > wwwroot and drag the default.cshtml to the folder.
+
+You should now see an output like this:
+
+![Debug output](/images/debug-output.png "Debug output")
+
+### Simple test with REST
+Portal support for the new functionality is still pending, so you will need to use the REST apis to continue. To call REST you need to have ARMClient.exe installed. Follow [this guide](https://github.com/projectkudu/ARMClient), if you do not have it installed already.
+
+Test ARMClient.exe by getting the config section of the web site. If you are calling ARMClient.exe for the first time, you need to authenticate using ARMClient.exe login or ARMClient.exe azlogin. You can find Subscription ID and Resource group name in Azure portal in the Overview section of the web app. Site is your webapp-name (without .azurewebsites.net).
+
+```
+ARMClient.exe GET "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2018-11-01-privatepreview
+```
+
+Adding access restrictions uses the PATCH verb and need a payload in the form of a .json file. Create an clear.json file with an empty [ipSecurityRestriction](https://docs.microsoft.com/en-us/rest/api/appservice/webapps/updateconfiguration#ipsecurityrestriction) property:
 
 ```json
 {
@@ -32,7 +70,7 @@ Adding access restrictions uses the PATCH verb and need a payload in the form of
 }
 ```
 
-Call ARMClient.exe with the payload (if you are calling from PowerShell, remember to back tick the @ sign). If you are calling ARMClient.exe for the first time, you need to authenticate using ARMClient.exe login or ARMClient.exe azlogin
+Call ARMClient.exe with the payload (if you are calling from PowerShell, remember to back tick the @ sign).
 
 ```
 ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2018-11-01-privatepreview @empty.json
@@ -60,11 +98,11 @@ ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsof
 ```
 You should now receive a 403 error.
 
-Create another file named my-ip.json containing your current IP instead of the random IP and apply it to the web app. You can find your current IP here [https://whatismyipaddress.com/](https://whatismyipaddress.com/)
+Create another file named my-ip.json containing your current IP instead of the random IP and apply it to the web app. If you added the debug page, you should find your IP in the Remote IP value when accessing the [webapp-name].azurewebsites.net directly. You can also find your current IP here: [https://whatismyipaddress.com/](https://whatismyipaddress.com/)
 
 Verify that you again have access to the site.
 
-Let's add an XFH header validation. Create another json file named contoso-xfh.json expanding the example with your current IP address.
+Let's add an XFH header validation. Create another json file named contoso-xfh.json expanding on the example with your current IP address.
 
 ```json
 {
