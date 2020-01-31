@@ -129,7 +129,7 @@ curl -H 'X-Forwarded-Host: www.contoso.com' https://[webapp-name].azurewebsites.
 Play around with different configurations. To test XFF, the property is called xForwardedFors.
 
 ### Azure Front Door test
-Now lets setup the access restriction for traffic coming from AFD. First setup an AFD instance called [afd-name] and configure the traffic to point to your web app. Here is a guide to [setup Azure Front Door with App Service](https://docs.microsoft.com/en-us/azure/frontdoor/quickstart-create-front-door). Clear the previous access restrictions by applying the empty.json payload. Test that you can access the site from the Front Door address.
+Now lets setup the access restriction for traffic coming from AFD. First setup an AFD instance called [afd-name] and configure the traffic to point to your web app. Here is a guide to [setup Azure Front Door with App Service](https://docs.microsoft.com/en-us/azure/frontdoor/quickstart-create-front-door). Clear the previous access restrictions by applying the empty json payload. Test that you can access the site from the Front Door address.
 
 Create a payload file named afd.json with this content, and apply it using ARMClient.exe
 ```json
