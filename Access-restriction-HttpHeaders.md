@@ -213,6 +213,7 @@ Extending even further to allow 2 out of xx hosts - both app.contoso.com and www
             "x-forwarded-host": [
               "app.contoso.com",
               "www.contoso.com"
+            ]
           }
         ]
       }
