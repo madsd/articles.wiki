@@ -1,11 +1,15 @@
 ## Overview
 Access restrictions for App Service have existed for a while and supports scenarios where you want to limit traffic to a web app or scm instance to a specific IP range or subnet using service endpoints.
-An upcoming changes, currently in preview, is the ability to specify Http headers in addition to IP filters and [Service Tags](https://www.microsoft.com/en-us/download/details.aspx?id=56519). A scenario could be a cloud based reverse proxy, that originates from a specific IP range, but in addition needs an http header to identify, that the request if from a requested host address or customer account.
+An upcoming changes, currently in preview, is the ability to specify Http Headers in addition to IP filters and [Service Tags](https://www.microsoft.com/en-us/download/details.aspx?id=56519). A scenario could be a cloud based reverse proxy, that originates from a specific IP range, but in addition needs an http header to identify, that the request if from a requested host address or customer account.
 
 > This feature is currently in preview. You are welcome to use the feature and provide feedback to madsd\<at\>microsoft\<dot\>com.
 
 ## Behavior
-When added, the headers are validated in addition to the IP address range or Service Tag range of the rule. If multiple rules exist, they all need to match and if a header key has an array of values, just one of the values in the array needs to match. Header keys and values are case insensitive.
+There is currently support for four headers. All headers are arrays of string. If more than one value is specified per header, only one needs to match. But if multiple headers are specified, all headers would need to have at least one match. Header keys and values are case insensitive. The four headers are:
+* X-Forwarded-Host: identifying the hostname of the originating request
+* X-Forwarded-For: Identifying the (chain of) IPs that was visited prior to reaching the backend.
+* X-Azure-FDID: An unique ID identifying the customer instance or account. In Azure Front Door this is a Guid, but in front doors/reverse proxies from other vendors could choose another scheme for the ID.
+* X-FD-HealthProbe: A 0/1 boolean identifying if the request was a backend probe request, in which case XFF and XFD is not included.
 
 ## Use cases
 A valid use case for this would be isolation of traffic between Azure Front Door and an App Service instance. In that case, you would use the "AzureFrontDoor.backend" Service Tag.
@@ -142,11 +146,11 @@ You will see something like this, where the frontdoorId is at the end.
         "ipAddress": "AzureFrontDoor.backend",
         "priority": 200,
         "tag": "ServiceTag",
-        "headers": [
-          {
-            "x-azure-fdid": "220370e9-1d6d-4781-82cc-36b1d82c64ca"
-          }
-        ]
+        "headers": {
+          "x-azure-fdid": [
+            "220370e9-1d6d-4781-82cc-36b1d82c64ca"
+          ]
+        }
       }
     ]
   }
@@ -165,28 +169,28 @@ Extending the existing example to lock it down to only accepting traffic from a 
         "ipAddress": "AzureFrontDoor.backend",
         "priority": 200,
         "tag": "ServiceTag",
-        "headers": [
-          {
-            "x-azure-fdid": "220370e9-1d6d-4781-82cc-36b1d82c64ca"
-          },
-          {
-            "x-forwarded-host": "app.contoso.com"
-          }
-        ]
+        "headers": {
+          "x-azure-fdid": [
+            "220370e9-1d6d-4781-82cc-36b1d82c64ca"
+          ],
+          "x-forwarded-host": [
+            "app.contoso.com"
+          ]
+        }
       }
       {
         "action": "Allow",
         "ipAddress": "AzureFrontDoor.backend",
         "priority": 200,
         "tag": "ServiceTag",
-        "headers": [
-          {
-            "x-azure-fdid": "220370e9-1d6d-4781-82cc-36b1d82c64ca"
-          },
-          {
-            "x-fd-healthprobe": "1"
-          }
-        ]
+        "headers": {
+          "x-azure-fdid": [
+            "220370e9-1d6d-4781-82cc-36b1d82c64ca"
+          ],
+          "x-fd-healthprobe": [
+            "1"
+          ]
+        }
       }
     ]
   }
@@ -194,7 +198,7 @@ Extending the existing example to lock it down to only accepting traffic from a 
 ```
 
 ## Azure Front Door extended tests 3
-Extending even further to allow 2 out of xx hosts - both app.contoso.com and www.contoso.com.
+Extending even further to allow 2 out of xx hosts (app.contoso.com and www.contoso.com); and only requests coming from 10.10.10.10.
 
 ```json
 {
@@ -205,31 +209,35 @@ Extending even further to allow 2 out of xx hosts - both app.contoso.com and www
         "ipAddress": "AzureFrontDoor.backend",
         "priority": 200,
         "tag": "ServiceTag",
-        "headers": [
-          {
-            "x-azure-fdid": "220370e9-1d6d-4781-82cc-36b1d82c64ca"
-          },
-          {
-            "x-forwarded-host": [
-              "app.contoso.com",
-              "www.contoso.com"
-            ]
-          }
-        ]
-      }
+        "headers": {
+          "x-azure-fdid": [
+            "220370e9-1d6d-4781-82cc-36b1d82c64ca"
+          ],
+          "x-forwarded-host": [
+            "app.contoso.com",
+            "www.contoso.com"
+          ],
+          "x-forwarded-for": [
+            "10.10.10.10"
+          ],
+          "x-fd-healthprobe": [
+            "0"
+          ]
+        }
+      },
       {
         "action": "Allow",
         "ipAddress": "AzureFrontDoor.backend",
         "priority": 200,
         "tag": "ServiceTag",
-        "headers": [
-          {
-            "x-azure-fdid": "220370e9-1d6d-4781-82cc-36b1d82c64ca"
-          },
-          {
-            "x-fd-healthprobe": "1"
-          }
-        ]
+        "headers": {
+          "x-azure-fdid": [
+            "220370e9-1d6d-4781-82cc-36b1d82c64ca"
+          ],
+          "x-fd-healthprobe": [
+            "1"
+          ]
+        }
       }
     ]
   }
