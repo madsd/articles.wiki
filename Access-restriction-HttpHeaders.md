@@ -8,7 +8,7 @@ An upcoming changes, currently in preview, is the ability to specify Http Header
 There is currently support for four headers. All headers are arrays of string. If more than one value is specified per header, only one needs to match. But if multiple headers are specified, all headers would need to have at least one match. Header keys and values are case insensitive. The four headers are:
 * X-Forwarded-Host: identifying the hostname of the originating request
 * X-Forwarded-For: Identifying the (chain of) IPs that was visited prior to reaching the backend.
-* X-Azure-FDID: An unique ID identifying the customer instance or account. In Azure Front Door this is a Guid, but in front doors/reverse proxies from other vendors could choose another scheme for the ID.
+* X-Azure-FDID: An unique ID identifying the customer instance or account. In Azure Front Door this is a Guid, but front doors/reverse proxies from other vendors could choose another scheme for the ID.
 * X-FD-HealthProbe: A 0/1 boolean identifying if the request was a backend probe request, in which case XFF and XFD is not included.
 
 ## Use cases
@@ -42,7 +42,7 @@ It can be useful to see what values are actually sent to the web app. Using Kudo
 
 <h3>Debug information</h3>
 <ul>
-    <li><strong>Request Url</strong><span>: @Request.Url</span></li>    
+    <li><strong>Request Url</strong><span>: @Request.Url</span></li>
     <li><strong>Remote IP</strong><span>: @Request.ServerVariables["REMOTE_ADDR"]</span></li>
 </ul>
 <strong>Headers</strong>
@@ -65,7 +65,7 @@ Portal support for the new functionality is still pending, so you will need to u
 Test ARMClient.exe by getting the config section of the web site. If you are calling ARMClient.exe for the first time, you need to authenticate using ARMClient.exe login or ARMClient.exe azlogin. You can find Subscription ID and Resource group name in Azure portal in the Overview section of the web app. Site is your webapp-name (without .azurewebsites.net).
 
 ```
-ARMClient.exe GET "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2018-11-01-privatepreview
+ARMClient.exe GET "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2020-06-01
 ```
 
 Adding access restrictions uses the PATCH verb and need a payload in the form of a .json file. Create an clear.json file with an empty [ipSecurityRestriction](https://docs.microsoft.com/en-us/rest/api/appservice/webapps/updateconfiguration#ipsecurityrestriction) property:
@@ -82,7 +82,7 @@ Adding access restrictions uses the PATCH verb and need a payload in the form of
 Call ARMClient.exe with the payload (if you are calling from PowerShell, remember to back tick the @ sign).
 
 ```
-ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2018-11-01-privatepreview @empty.json
+ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2020-06-01 @empty.json
 ```
 
 You should still be able to access the site.
@@ -105,7 +105,7 @@ Add a random Service Tag restriction to verify you can block traffic - e.g. Even
 }
 ```
 ```
-ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2018-11-01-privatepreview @random-tag.json
+ARMClient.exe PATCH "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Web/sites/{site}/config/web?api-version=2020-06-01 @random-tag.json
 ```
 You should now receive a 403 error.
 
