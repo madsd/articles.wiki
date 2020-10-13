@@ -1,4 +1,4 @@
-## Overview
+# Overview
 Access restrictions for App Service have existed for a while and supports scenarios where you want to limit traffic to a web app or scm instance to a specific IP range or subnet using service endpoints.
 An upcoming changes, currently in preview, is the ability to specify Azure managed IP ranges defined as Service Tags. [Service Tags](https://www.microsoft.com/en-us/download/details.aspx?id=56519) will allow you to allow only traffic from specific Azure services such as EventGrid, Traffic Manager, Front Door or even App Service itself. In many cases you can also narrow it down to a specific region.
 
